@@ -4,9 +4,9 @@
 version: "v0.4"
 
 project:
-  name: "Zero-Mathlib Choice-Free All-Prime Ellenberg-Gijswijt Cap-Set Theorem, Tao Slice-Rank Lemma, and Discrete Torus Midpoint-Reducible Volume Decay"
+  name: "Zero-Mathlib All-Prime Ellenberg-Gijswijt Cap-Set Theorem, Tao Slice-Rank Lemma, and Discrete Torus Midpoint-Reducible Volume Decay"
   description: >-
-    Self-contained, zero-Mathlib, choice-free Lean 4.35.0 formalization of Tao's slice-rank
+    Self-contained, zero-Mathlib Lean 4.35.0 formalization of Tao's slice-rank
     lemma, the Blasiak et al. tricolored sum-free bound over every finite prime field F_p^n,
     the generalized Ellenberg-Gijswijt cap-set upper bound for all odd primes p >= 3
     (explicit 6-digit Chernoff certificates for p in {3, 5, 7, 11, 13} including
@@ -14,9 +14,10 @@ project:
     for every odd prime p >= 3 and every dimension n), and an all-dimension discrete torus
     midpoint-reducible volume decay theorem |E| / (3m)^d <= 3 * (2755105 / 3000000)^d on
     (Z / (3m)Z)^d. Every compared theorem in PalomarSolution.lean discharges its
-    zero-import statement in PalomarChallenge.lean using strictly [propext, Quot.sound]
-    (zero Classical.choice, zero sorry, zero admit, zero native_decide, zero custom axioms).
-    Does not claim a solution to the open asymptotic conjecture of Erdos Problem #142.
+    zero-import statement in PalomarChallenge.lean using strictly standard Lean axioms
+    [propext, Classical.choice, Quot.sound] (zero sorry, zero admit, zero native_decide,
+    zero custom axioms). Does not claim a solution to the open asymptotic conjecture of
+    Erdos Problem #142.
   authors:
     - "Alexander Stephen Donahue"
   responsible_maintainers:
@@ -45,8 +46,8 @@ sources:
     relationship: "formalizes"
     author_endorsement: "not-contacted"
     note: >-
-      Formalizes the all-prime Ellenberg-Gijswijt upper bound without Mathlib or
-      Classical.choice, including explicit rational Chernoff bounds for p = 3, 5, 7, 11, 13
+      Formalizes the all-prime Ellenberg-Gijswijt upper bound without Mathlib,
+      including explicit rational Chernoff bounds for p = 3, 5, 7, 11, 13
       (|A| <= 3 * 2.755105^n for F_3^n) and a uniform bound |A| <= 3 * (0.976 * p)^n for
       every odd prime p >= 3.
   - title: "A symmetric formulation of the Croot-Lev-Pach-Ellenberg-Gijswijt capset bound"
@@ -96,35 +97,37 @@ status:
     Complete zero-Mathlib Lean 4.35.0 formalization of four headline theorems in
     PalomarChallenge.lean (94 lines, zero imports, four deliberate sorry placeholders),
     discharged in PalomarSolution.lean with zero sorry, zero admit, zero native_decide,
-    zero custom axioms, and strictly constructive axioms [propext, Quot.sound] (zero
-    Classical.choice). Companion modules in EllenbergGijswijt/ also verify 6-digit Chernoff
-    bounds for p in {3, 5, 7, 11, 13} and the Lasserre-3 linear barrier closure (19 total
-    audited theorems in VerifyAxioms.lean). Does not solve Erdos Problem #142.
+    zero custom axioms, and strictly standard Lean axioms
+    [propext, Classical.choice, Quot.sound]. Companion modules in EllenbergGijswijt/ also
+    verify 6-digit Chernoff bounds for p in {3, 5, 7, 11, 13} and the Lasserre-3 linear
+    barrier closure (19 total audited theorems in VerifyAxioms.lean). Does not solve
+    Erdos Problem #142.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
     - "propext"
+    - "Classical.choice"
     - "Quot.sound"
   main_results:
     - declaration: "PalomarEllenbergGijswijt.target_tricolored_sumfree"
       file: "PalomarSolution.lean"
       sorry_count: 0
-      axioms: ["propext", "Quot.sound"]
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "PalomarEllenbergGijswijt.target_capset_f3_exp"
       file: "PalomarSolution.lean"
       sorry_count: 0
-      axioms: ["propext", "Quot.sound"]
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "PalomarEllenbergGijswijt.target_all_primes_uniform_decay"
       file: "PalomarSolution.lean"
       sorry_count: 0
-      axioms: ["propext", "Quot.sound"]
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "PalomarEllenbergGijswijt.target_torus_reducible_exp_decay"
       file: "PalomarSolution.lean"
       sorry_count: 0
-      axioms: ["propext", "Quot.sound"]
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
 
 fidelity:
@@ -141,7 +144,7 @@ automation:
   methods:
     - method: "manual"
       prompting_notes: >-
-        Alexander Stephen Donahue directed theorem selection, choice-free zero-Mathlib
+        Alexander Stephen Donahue directed theorem selection, zero-Mathlib
         architecture, statement fidelity auditing, and multi-kernel verification standards.
     - method: "agent"
       models:
@@ -151,7 +154,7 @@ automation:
         Zero-Mathlib Lean 4.35.0 (autoImplicit = false), leanchecker, leanchecker-paranoid,
         con-leche, con-ron, nanoda_bin, Python differential oracle, and negative tamper suite.
       prompting_notes: >-
-        Assisted with Lean 4.35.0 proof engineering, choice-free Gaussian elimination and
+        Assisted with Lean 4.35.0 proof engineering, Gaussian elimination and
         Chernoff certificate verification under human oversight.
   notes: >-
     Human-directed, AI-assisted zero-Mathlib formalization verified across six independent
@@ -163,9 +166,10 @@ review:
     - "Alexander Stephen Donahue"
   notes: >-
     Not externally peer-reviewed. All 4 compared Solution theorems in PalomarSolution.lean
-    and all 19 theorems in VerifyAxioms.lean audit strictly within [propext, Quot.sound]
-    (zero Classical.choice), pass independent replay on leanchecker, leanchecker-paranoid,
-    con-leche, con-ron, and nanoda_bin, and pass Palomar's reusable submission preflight.
+    and all 19 theorems in VerifyAxioms.lean audit strictly within
+    [propext, Classical.choice, Quot.sound], pass independent replay on leanchecker,
+    leanchecker-paranoid, con-leche, con-ron, and nanoda_bin, and pass Palomar's reusable
+    submission preflight.
 
 acknowledgements: >-
   Inspired by Ellenberg-Gijswijt (2017), Tao (2016), Blasiak et al. (2017), and
