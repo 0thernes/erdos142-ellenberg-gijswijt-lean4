@@ -1,0 +1,24 @@
+title: "Generalized Ellenberg-Gijswijt Cap-Set Theorem, Tao Slice-Rank Lemma, Blasiak Tri-Colored Sum-Free Bound (All Primes), and All-Dimension Discrete Torus Midpoint-Reducible Volume Decay in Zero-Mathlib Lean 4"
+authors:
+  - name: "Alexander Stephen Donahue"
+    orcid: "0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+challenge_file: "PalomarChallenge.lean"
+solution_file: "PalomarSolution.lean"
+comparator_config: "comparator.json"
+lean_toolchain: "leanprover/lean4:v4.35.0"
+dependencies: "none (zero Mathlib, zero Batteries)"
+license:
+  code: "Apache-2.0"
+  documentation: "CC-BY-4.0"
+sources:
+  - "J. S. Ellenberg and D. Gijswijt, On large subsets of F_q^n with no three-term arithmetic progression, Annals of Mathematics 185 (2017), 339-343."
+  - "T. Tao, A symmetric formulation of the Croot-Lev-Pach-Ellenberg-Gijswijt capset bound, blog post (2016)."
+  - "J. Blasiak, T. Church, H. Cohn, J. A. Grochow, E. Naslund, W. F. Sawin, and C. Umans, On cap sets and the group-theoretic approach to matrix multiplication, Discrete Analysis (2017)."
+  - "C. Elsholtz and A. Roth, arXiv:2611.40206v1 (2026) — Torus midpoint-reducible volume context."
+automation:
+  models: ["Antigravity (Gemini 4 Neon)"]
+  human_role: "Research direction, problem selection, verification standards, audit oversight, and publication responsibility"
+  verification: "Lean 4.35.0 pure kernel + leanchecker --fresh + lake check --paranoid + independent Python oracle"
+review_status: "Preprint; not peer-reviewed"
+limitations: "Formalizes the Ellenberg-Gijswijt / Tao slice-rank / Blasiak tri-colored upper bounds for all prime fields F_p^n and the all-dimension discrete torus midpoint-reducible volume bound on (Z/(3m)Z)^d; does not solve Erdos Problem #142 (asymptotic formula for r_k(N) in integers)."

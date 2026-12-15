@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this formalization or white paper, please cite it using these metadata."
+title: "Zero-Mathlib, Choice-Free Lean 4 Formalization of Generalized Ellenberg-Gijswijt Across All Primes and Exponential Decay of Discrete Torus Midpoint-Reducible Volume"
+type: software
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+version: "1.0.0"
+date-released: "2026-12-15"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes"
+keywords:
+  - "Erdos Problem 142"
+  - "Ellenberg-Gijswijt theorem"
+  - "cap set"
+  - "slice rank"
+  - "Lean 4"
+  - "multi-kernel verification"

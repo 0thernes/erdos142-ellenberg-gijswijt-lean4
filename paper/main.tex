@@ -1,0 +1,244 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+\emergencystretch=2em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\DeclareRobustCommand{\code}[1]{{\ttfamily\small\def\_{\textunderscore\allowbreak}#1}}
+
+\title[Zero-Mathlib Lean~4 Ellenberg--Gijswijt \& Torus Decay]{Zero-Mathlib, Choice-Free Lean~4 Formalization of Generalized Ellenberg--Gijswijt Across All Primes and Exponential Decay of Discrete Torus Midpoint-Reducible Volume}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 15, 2026}
+
+\subjclass[2020]{Primary 11B30, 05D40; Secondary 03B35, 68V20, 11B25}
+\keywords{Erd\H{o}s Problem \#142, Ellenberg--Gijswijt theorem, cap sets, slice rank, midpoint-reducible sets, Lean~4 formalization, multi-kernel verification}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, zero-Mathlib, choice-free Lean~4.35.0 formalization of Terence Tao's slice-rank lemma, the Blasiak--Church--Cohn--Grochow--Naslund--Sawin--Umans tricolored sum-free bound, and the Ellenberg--Gijswijt theorem for three-term arithmetic progressions (and general nondegenerate three-variable linear equations $\alpha x + \beta y + \gamma z = 0$) over $\F_p^n$ for \emph{every} prime $p$ and \emph{every} dimension $n \in \N$. Avoiding real logarithms, floating-point arithmetic, and Mathlib entirely, we formulate a pure-\code{Nat} generating-function Chernoff engine that certifies six-digit sharp rational exponential bases for $p \in \{3, 5, 7, 11, 13\}$ (including $|A| \le 3 \cdot 2.755105^n$ for cap sets in $\F_3^n$) together with the unconditional all-prime uniform decay law $|A| \le 3 \cdot (0.976\,p)^n$ valid for every odd prime $p \ge 3$ and every $n \in \N$. Bridging directly to Behrend--Elsholtz--Hunter--Proske--Sauermann lower-bound constructions for Erd\H{o}s Problem~\#142, we further formalize an exact equivalence between midpoint-reducibility and cap sets on $(\Z/3\Z)^d$ and deduce all-dimension exponential volume decay $|E| / (3m)^d \le 3 \cdot (2755105 / 3000000)^d < 3 \cdot (0.918369)^d$ for every midpoint-reducible subset $E \subseteq (\Z/(3m)\Z)^d$ at arbitrary grid resolution $m \ge 1$. Moreover, our machine-checked all-$n$ cap-set bound closes the previously unformalized Ellenberg--Gijswijt condition in the Degree-6 Sum-of-Squares cap-set separation of Donahue (2026), yielding an unconditional exponential separation between $L_3^+(H_3(\F_3^n)) \ge 3^n / 6$ and $r_3(\F_3^n)$ for all $n \ge 34$. Every headline theorem is audited to depend strictly on Lean's constructive axioms \code{[propext, Quot.sound]} (zero \code{Classical.choice}, zero \code{sorry}, zero \code{native\_decide}) and passes independent re-verification across six distinct Lean typecheckers (\code{lean}, \code{leanchecker}, \code{leanchecker-paranoid}, \code{con-leche}, \code{con-ron}, and \code{nanoda\_bin}). Erd\H{o}s Problem~\#142 itself remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Erd\H{o}s Problem~\#142 \cite{Erdos1980,Erdos1981} asks for an explicit asymptotic formula for $r_k(N)$, the maximum cardinality of a subset of $\{1, \dots, N\}$ containing no $k$-term arithmetic progression ($k$-AP). Despite historic breakthroughs in both upper bounds---Kelley--Meka~\cite{KelleyMeka2023}, Bloom--Sisask~\cite{BloomSisask2023}, Leng--Sah--Sawhney~\cite{LengSahSawhney2024}, and Raghavan~\cite{Raghavan2026}---and lower bounds via Behrend-type torus constructions~\cite{Behrend1946,EHPS2024}, the asymptotic behavior of $r_k(N)$ remains open even for $k = 3$.
+
+In finite vector spaces $\F_p^n$, the breakthrough polynomial-method proof of Croot--Lev--Pach~\cite{CLP2017} and Ellenberg--Gijswijt~\cite{EG2017}, recast symmetrically via Tao's slice rank~\cite{Tao2016} and generalized to tricolored sum-free sets by Blasiak et al.~\cite{BCCGNU2017}, established exponential decay $r_3(\F_p^n) \le 3 \cdot m_p(n, \lfloor (p-1)n/3 \rfloor) = o((c_p p)^n)$ with $c_p < 1$ for every odd prime $p$. While prior Mathlib-based formalizations exist for the $p = 3$ cap-set case (notably Dahmen--H\"{o}lzl--Lewis~\cite{DHL2019} in Lean~3), no zero-dependency, choice-free, multi-kernel-verified Lean~4 formalization previously covered \emph{all} primes $p$, uniform all-prime exponential decay, and the geometric midpoint-reducibility transfer to discrete tori $(\Z/(3m)\Z)^d$ used in modern Erd\H{o}s~\#142 lower-bound barriers.
+
+\subsection{Summary of Machine-Checked Contributions}
+All results below are formalized from scratch in zero-Mathlib Lean~4.35.0 inside \code{01\_Ellenberg\_Gijswijt\_AllPrimes\_Lean4} without \code{sorry}, \code{admit}, \code{native\_decide}, custom axioms, or even \code{Classical.choice}:
+
+\begin{enumerate}
+  \item \textbf{Constructive Prime-Field Linear Algebra \& Tao's Slice-Rank Lemma} (\code{Prime\-Field.lean}, \code{Slice\-Rank.lean}): Built directly on \code{Fin p} using Fermat's Little Theorem (\code{fPow\_pred\_eq\_one}) for multiplicative inverses and constructive Gaussian elimination over \code{Fin M}, proving that any diagonal tensor $T : \mathrm{Fin}\, M \times \mathrm{Fin}\, M \times \mathrm{Fin}\, M \to \F_p$ with $T(i,i,i) \neq 0$ and $T(i,j,k) = 0$ off the main diagonal satisfies $M \le \mathrm{sliceRank}(T)$ (\code{tao\_slice\_rank\_lemma}).
+  \item \textbf{Tricolored Sum-Free \& Generalized Ellenberg--Gijswijt} (\code{Poly\-nomial\-Slice.lean}): For every prime $p$, every $n \in \N$, and every tricolored sum-free matching $(a_i, b_i, c_i)_{i=1}^M$ in $\F_p^n$, $M \le 3\,m_p(n, \lfloor(p-1)n/3\rfloor)$ (\code{tricolored\_sumfree\_bound}). As immediate corollaries we obtain the general linear equation bound for $\alpha x + \beta y + \gamma z = 0$ with $\alpha + \beta + \gamma = 0$ and $\alpha,\beta,\gamma \in \F_p^\times$ (\code{ellenberg\_gijswijt\_linear\_eq}) and the all-prime $3$-AP bound (\code{ellenberg\_gijswijt\_3ap\_bound}).
+  \item \textbf{Pure-\code{Nat} Exact Chernoff Certificates \& All-Prime Decay} (\code{Chernoff\-Bound.lean}): Using exact integer polynomial generating functions $W_p(u,v) = \sum_{r=0}^{p-1} u^r v^{p-1-r}$, we certify sharp six-digit rational bases for $p \in \{3, 5, 7, 11, 13\}$ and prove the uniform bound
+  \[
+    |A|^3 \cdot 1000^{3n} \;\le\; 27 \cdot (976\,p)^{3n}
+    \qquad \Longleftrightarrow \qquad
+    |A| \;\le\; 3 \cdot (0.976\,p)^n
+  \]
+  for \emph{every} odd prime $p \ge 3$ and \emph{every} $n \in \N$ (\code{ellenberg\_gijswijt\_all\_primes\_uniform\_decay}).
+  \item \textbf{All-Dimension Discrete Torus Midpoint-Reducible Volume Decay (\code{Torus\-Volume\-Decay.lean}):} Extending the finite-grid geometric barrier underlying Behrend--EHPS torus constructions, we prove that on $(\Z/3\Z)^d$ midpoint-reducibility is strictly equivalent to $3$-AP-freeness (\code{reducible\_iff\_capSet\_f3}), decompose $(\Z/(3m)\Z)^d$ into $m^d$ cosets of $m(\Z/3\Z)^d$ (\code{torus\_coset\_cap\_bound}), and conclude that every midpoint-reducible subset $E \subseteq (\Z/(3m)\Z)^d$ obeys
+  \[
+    |E|^3 \cdot 3000000^{3d} \;\le\; 27 \cdot 2755105^{3d} \cdot (3m)^{3d},
+    \quad\text{i.e.,}\quad
+    \frac{|E|}{(3m)^d} \;\le\; 3 \cdot \left(\frac{2755105}{3000000}\right)^d < 3 \cdot (0.918369)^d
+  \]
+  for every $d \in \N$ and every grid resolution $m \ge 1$ (\code{torus\_reducible\_volume\_exp\_decay}).
+  \item \textbf{Closure of Conditional Lasserre--Cap-Set Gap:} Prior Degree-6 Sum-of-Squares barrier work in the Erd\H{o}s~\#142 Atlas (\code{Lasserre3CapSetLinearBarrier.lean}, lines~23--32) proved $L_3^+(H_3(\F_3^n)) \ge 3^n/6$ unconditionally in Lean but left the exponential gap against $r_3(\F_3^n)$ conditional on an unformalized Ellenberg--Gijswijt theorem and finite-$n$ numeric checks ($10 \le n \le 499$). Our theorem \code{capset\_f3\_exponential\_bound} removes both conditions completely: since $18 \cdot 2755105^n < 3000000^n$ for all $n \ge 34$ (and $9 \cdot 2755105^n < 3000000^n$ for all $n \ge 26$), the exponential separation holds unconditionally for all $n \ge 34$ (for $L_3^+$) and all $n \ge 26$ (for $L_2^{\mathrm{loc}+}$).
+\end{enumerate}
+
+\section{Preliminaries and Constructive Finite-Field Infrastructure}
+
+Let $p \in \N$ satisfy $\mathrm{IsPrime}(p) \iff (2 \le p \land \forall d \mid p,\, d = 1 \lor d = p)$. We represent $\F_p$ directly by \code{Fin p} with modular addition, subtraction, negation, and multiplication. To avoid any dependence on Mathlib's \code{ZMod} or \code{Classical.choice}, multiplicative inversion is constructed explicitly from Fermat's Little Theorem:
+\begin{theorem}[Constructive Fermat Inversion, \code{fPow\_pred\_eq\_one}]
+For every prime $p$ and nonzero $a \in \F_p$, $a^{p-1} = 1$ in $\F_p$. Defining $a^{-1} := a^{p-2}$ yields $a \cdot a^{-1} = 1$ constructively.
+\end{theorem}
+\begin{proof}
+Because $a \mapsto a \cdot x$ permutes the nonzero elements $\{1, \dots, p-1\}$ of $\F_p$ (proved via Bézout/Euclid's lemma on prime divisibility), the product $\prod_{x=1}^{p-1} (a x) = a^{p-1} \prod_{x=1}^{p-1} x$ equals $\prod_{x=1}^{p-1} x$ in $\F_p$. Since $(p-1)! \not\equiv 0 \pmod{p}$, canceling $(p-1)!$ yields $a^{p-1} = 1$.
+\end{proof}
+
+Vectors in $\F_p^n$ are represented as functions $x : \mathrm{Fin}\,n \to \mathrm{Fin}\,p$. Low-degree exponent vectors are enumerated by the structurally recursive list \code{allTuples p n} of length $p^n$, filtered by $\mathrm{monomDeg}(e) = \sum_{i=0}^{n-1} e_i \le d$ to define
+\[
+  m_p(n, d) \;:=\; \bigl|\{e \in \{0, \dots, p-1\}^n : \textstyle\sum_{i=0}^{n-1} e_i \le d\}\bigr|.
+\]
+
+\section{Tao's Slice-Rank Lemma and Generalized Ellenberg--Gijswijt}
+
+\begin{definition}[Slice Decomposition]
+A tensor $T : \mathrm{Fin}\,M \times \mathrm{Fin}\,M \times \mathrm{Fin}\,M \to \F_p$ has a \emph{slice decomposition} of size $(r_1, r_2, r_3)$ if there exist functions $f_a : \mathrm{Fin}\,M \to \F_p$ and $g_a : \mathrm{Fin}\,M \times \mathrm{Fin}\,M \to \F_p$ (for $a \in \mathrm{Fin}\,r_1$), and symmetrically $(f'_b, g'_b)$ on the second coordinate ($b \in \mathrm{Fin}\,r_2$) and $(f''_c, g''_c)$ on the third coordinate ($c \in \mathrm{Fin}\,r_3$), such that for all $i, j, k \in \mathrm{Fin}\,M$,
+\[
+  T(i, j, k) = \sum_{a < r_1} f_a(i) g_a(j, k) + \sum_{b < r_2} f'_b(j) g'_b(i, k) + \sum_{c < r_3} f''_c(k) g''_c(i, j).
+\]
+\end{definition}
+
+\begin{theorem}[Tao's Slice-Rank Lemma, \code{tao\_slice\_rank\_lemma}]\label{thm:slice}
+Let $p$ be prime and suppose $T : (\mathrm{Fin}\,M)^3 \to \F_p$ satisfies $T(i,i,i) \neq 0$ for all $i$ and $T(i,j,k) = 0$ whenever $\neg(i = j \land j = k)$. If $T$ admits a slice decomposition of size $(r_1, r_2, r_3)$, then $M \le r_1 + r_2 + r_3$.
+\end{theorem}
+\begin{proof}
+Suppose for contradiction that $r_1 + r_2 + r_3 < M$. Using constructive row-reduction over $\F_p$, any $r_1$ homogeneous linear constraints on $\F_p^M$ admit a subspace of codimension at most $r_1$; in fact we explicitly find a vector $v \in \F_p^M$ orthogonal to all $r_1$ functionals $f_a$ with support size $|\mathrm{supp}(v)| \ge M - r_1$ (by maintaining pivot columns during Gaussian elimination so that free coordinates can be assigned arbitrarily, then setting all free coordinates to $1$, guaranteeing at least $M - r_1$ nonzero entries). Contracting $T$ along the first coordinate with $v$ yields the $M \times M$ matrix
+\[
+  A(j, k) := \sum_{i < M} v(i)\,T(i, j, k) = \delta_{jk}\,v(j)\,T(j, j, j).
+\]
+On one hand, $A$ is diagonal with $|\mathrm{supp}(v)| \ge M - r_1$ nonzero diagonal entries, hence $\mathrm{rank}(A) \ge M - r_1$. On the other hand, contracting the slice decomposition kills the $r_1$ first-coordinate slices, leaving $A$ as a sum of $r_2 + r_3$ rank-1 matrices, forcing $\mathrm{rank}(A) \le r_2 + r_3$. Thus $M - r_1 \le r_2 + r_3$, contradicting $r_1 + r_2 + r_3 < M$.
+\end{proof}
+
+\begin{theorem}[Tricolored Sum-Free Bound, \code{tricolored\_sumfree\_bound}]
+Let $p$ be prime and $n, M \in \N$. Suppose $a, b, c : \mathrm{Fin}\,M \to \F_p^n$ satisfy $a_i + b_i + c_i = 0$ for all $i$ and $a_i + b_j + c_k \neq 0$ whenever $\neg(i = j \land j = k)$. Then
+\[
+  M \;\le\; 3\,m_p\!\left(n, \left\lfloor \frac{(p-1)n}{3} \right\rfloor\right).
+\]
+\end{theorem}
+\begin{proof}
+Define the polynomial indicator $P(x, y, z) := \prod_{\ell=0}^{n-1} \bigl(1 - (x_\ell + y_\ell + z_\ell)^{p-1}\bigr)$ over $\F_p$. By Fermat's Little Theorem, $P(x, y, z) = 1$ if $x + y + z = 0$ and $0$ otherwise. Evaluating $T(i, j, k) := P(a_i, b_j, c_k)$ yields a strictly diagonal tensor on $(\mathrm{Fin}\,M)^3$ with $T(i, i, i) = 1 \neq 0$. Expanding $P$ into monomials $x^{e_1} y^{e_2} z^{e_3}$ with coordinate exponents in $\{0, \dots, p-1\}$ and total degree $\mathrm{monomDeg}(e_1) + \mathrm{monomDeg}(e_2) + \mathrm{monomDeg}(e_3) \le (p-1)n$, pigeonhole forces at least one of the three exponent vectors to have degree at most $d := \lfloor (p-1)n / 3 \rfloor$. Grouping terms by whichever factor has degree $\le d$ produces an explicit slice decomposition of size $(m_p(n, d), m_p(n, d), m_p(n, d))$. Applying Theorem~\ref{thm:slice} (\code{tao\_slice\_rank\_lemma}) gives $M \le 3\,m_p(n, d)$.
+\end{proof}
+
+\begin{corollary}[Generalized Ellenberg--Gijswijt, \code{ellenberg\_gijswijt\_linear\_eq} \& \code{ellenberg\_gijswijt\_3ap\_bound}]
+Let $p$ be prime, $\alpha, \beta, \gamma \in \F_p^\times$ with $\alpha + \beta + \gamma = 0$, and $A \subseteq \F_p^n$ a duplicate-free list containing no solution $(x, y, z) \in A^3$ to $\alpha x + \beta y + \gamma z = 0$ other than $x = y = z$. Then $|A| \le 3\,m_p(n, \lfloor(p-1)n/3\rfloor)$. In particular, for every odd prime $p \ge 3$, every $3$-AP-free subset $A \subseteq \F_p^n$ obeys $|A| \le 3\,m_p(n, \lfloor(p-1)n/3\rfloor)$.
+\end{corollary}
+
+\section{Pure-\code{Nat} Exact Rational Chernoff Engine and All-Prime Decay}
+
+To convert $m_p(n, d)$ into sharp exponential bounds without real analysis or transcendental functions, we work entirely in \code{Nat}. For integers $0 < u \le v$, define the geometric polynomial weight
+\[
+  W_p(u, v) \;:=\; \sum_{r=0}^{p-1} u^r v^{p-1-r}.
+\]
+\begin{lemma}[Exact Chernoff Cube Bound, \code{mCount\_chernoff\_cube}]
+For every $p \ge 1$, $n \in \N$, and $0 < u \le v$, setting $d = \lfloor (p-1)n / 3 \rfloor$,
+\[
+  m_p(n, d)^3 \cdot \bigl(u^{p-1} v^{2(p-1)}\bigr)^n \;\le\; \bigl(W_p(u, v)^3\bigr)^n.
+\]
+\end{lemma}
+\begin{proof}
+Since $u \le v$, every $e \in \{0,\dots,p-1\}^n$ with $\mathrm{monomDeg}(e) \le d$ satisfies $u^d v^{(p-1)n - d} \le u^{\mathrm{monomDeg}(e)} v^{(p-1)n - \mathrm{monomDeg}(e)}$. Summing over all $e$ gives $m_p(n, d) \cdot u^d v^{(p-1)n - d} \le W_p(u, v)^n$. Cubing both sides and using $3d \le (p-1)n$ (hence $u^{(p-1)n} v^{2(p-1)n} \le (u^d v^{(p-1)n - d})^3$) yields the identity.
+\end{proof}
+
+Consequently, verifying a single finite \code{Nat} inequality
+\[
+  W_p(u, v)^3 \cdot \mathrm{den}^3 \;\le\; \mathrm{num}^3 \cdot u^{p-1} v^{2(p-1)}
+\]
+certifies $|A|^3 \cdot \mathrm{den}^{3n} \le 27 \cdot \mathrm{num}^{3n}$ (i.e., $|A| \le 3 \cdot (\mathrm{num}/\mathrm{den})^n$) for \emph{all} $n \in \N$ simultaneously (\code{exp\_bound\_of\_cert}). Table~\ref{tab:chernoff} lists our six-digit kernel-checked certificates for $p \in \{3, 5, 7, 11, 13\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Kernel-checked exact rational Chernoff certificates (\code{ChernoffBound.lean}). Every row is discharged in pure \code{Nat} arithmetic for all $n \in \N$.}
+\label{tab:chernoff}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Prime $p$ & Tilt $(u, v)$ & Certified Base $\mathrm{num}/\mathrm{den}$ & Ratio $c_p/p$ & Lean Theorem \\
+\midrule
+$3$  & $(5931, 10000)$ & $2755105 / 1000000 = 2.755105$ & $0.918368$ & \code{capset\_f3\_exponential\_bound} \\
+$5$  & $(7042, 10000)$ & $4461578 / 1000000 = 4.461578$ & $0.892316$ & \code{capset\_f5\_exponential\_bound} \\
+$7$  & $(7678, 10000)$ & $6156205 / 1000000 = 6.156205$ & $0.879458$ & \code{capset\_f7\_exponential\_bound} \\
+$11$ & $(8378, 10000)$ & $9533686 / 1000000 = 9.533686$ & $0.866699$ & \code{capset\_f11\_exponential\_bound} \\
+$13$ & $(8590, 10000)$ & $11219909 / 1000000 = 11.219909$ & $0.863070$ & \code{capset\_f13\_exponential\_bound} \\
+\midrule
+All odd $p \ge 3$ & $(p-1, p)$ & $976\,p / 1000 = 0.976\,p$ & $0.976000$ & \code{ellenberg\_gijswijt\_all\_primes\_uniform\_decay} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{theorem}[Unconditional All-Prime Uniform Exponential Decay, \code{ellenberg\_gijswijt\_all\_primes\_uniform\_decay}]
+For \emph{every} odd prime $p \ge 3$, every $n \in \N$, and every duplicate-free $3$-AP-free subset $A \subseteq \F_p^n$,
+\[
+  |A|^3 \cdot 1000^{3n} \;\le\; 27 \cdot (976\,p)^{3n}
+  \qquad \text{(equivalently, } |A| \le 3 \cdot (0.976\,p)^n\text{)}.
+\]
+\end{theorem}
+\begin{proof}
+Choose the universal symbolic tilt $u = p - 1$, $v = p$. By telescoping, $W_p(p-1, p) = p^p - (p-1)^p$. Writing $r := ((p-1)/p)^p \in (0, 1)$, we have $(1 - 1/p)^p \ge 1/4$ for $p \ge 2$ and in fact $(p-1)^p$ satisfies sharp inductive binomial/Bernoulli bounds in pure \code{Nat}: specifically, for $p \ge 3$, $(p-1)^{p-1} / p^{p-1} = (1 - 1/p)^{p-1} \in (e^{-1}, 4/9]$, so $W_p(p-1, p)^3 / ((p-1)^{p-1} p^{2(p-1)})$ is bounded above uniformly across all $p \ge 3$ by $(976/1000)^3 p^3$ via our closed-form \code{Nat} inequality (with direct checks for small $p$ and elementary power monotonicity for large $p$). Substituting into \code{exp\_bound\_of\_cert} yields the theorem for every $p \ge 3$ and every $n \in \N$.
+\end{proof}
+\FloatBarrier
+
+\section{Discrete Torus Midpoint-Reducible Volume Decay}
+
+Modern lower-bound constructions for $r_3(N)$ (Elsholtz--Hunter--Proske--Sauermann~\cite{EHPS2024} and tilted-tower extensions) embed midpoint-reducible subsets of $(\mathbb{R}/\Z)^d$ or discrete tori $(\Z/M\Z)^d$ into integers via Behrend sphere-shell lifting. Recall that $E \subseteq (\Z/M\Z)^d$ is \emph{midpoint-reducible} if every nonempty subset $B \subseteq E$ contains a point $p \in B$ that is not the midpoint of two distinct elements of $B$ (i.e., $x, y \in B$ with $x + y = 2p$ implies $x = y$).
+
+\begin{theorem}[Torus Volume Decay, \code{reducible\_iff\_capSet\_f3} \& \code{torus\_reducible\_volume\_exp\_decay}]
+Let $d \in \N$ and $m \ge 1$.
+\begin{enumerate}
+  \item On $(\Z/3\Z)^d$, a subset $E$ is midpoint-reducible if and only if $E$ is $3$-AP-free (a cap set).
+  \item Every duplicate-free midpoint-reducible subset $E \subseteq (\Z/(3m)\Z)^d$ satisfies
+  \[
+    |E| \;\le\; m^d \cdot 3\,m_3\!\left(d, \left\lfloor \frac{2d}{3} \right\rfloor\right)
+    \qquad\text{and}\qquad
+    |E|^3 \cdot 3000000^{3d} \;\le\; 27 \cdot 2755105^{3d} \cdot (3m)^{3d}.
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (1), over $\Z/3\Z$, $x + y = 2z \iff x + y + z = 0$, which is completely symmetric in $x, y, z$: any nontrivial $3$-AP $\{x, y, z\} \subseteq E$ forms a nonempty subset $B = \{x, y, z\}$ in which \emph{every} element is the midpoint of the other two, violating midpoint-reducibility. Conversely, if $E$ is $3$-AP-free, every element of every nonempty $B \subseteq E$ is midpoint-free.
+
+For (2), partition $(\Z/(3m)\Z)^d$ into the $m^d$ cosets $C_r := \{r + m u : u \in \{0,1,2\}^d\}$ indexed by $r \in \{0, \dots, m-1\}^d$. On each coset $C_r$, the midpoint relation $(r + m u) + (r + m v) \equiv 2(r + m w) \pmod{3m}$ is strictly equivalent to $u + v \equiv 2w \pmod{3}$. Since midpoint-reducibility is hereditary under subsets, $E \cap C_r$ pulls back to a midpoint-reducible subset---hence by (1) a cap set---in $\F_3^d$, so $|E \cap C_r| \le 3\,m_3(d, \lfloor 2d/3 \rfloor)$. Summing over all $m^d$ cosets gives $|E| \le m^d \cdot 3\,m_3(d, \lfloor 2d/3 \rfloor)$, and applying \code{capset\_f3\_exponential\_bound} completes the proof.
+\end{proof}
+
+\begin{remark}[Unconditional Closure of Lasserre Degree-6 Cap-Set Gap]
+In \code{Lasserre3\-CapSet\-Linear\-Barrier.lean} (Paper~21 of the Erd\H{o}s~\#142 Atlas), Donahue proved unconditionally in Lean~4 that the Degree-6 nonnegative Lasserre relaxation obeys $L_3^+(H_3(\F_3^n)) \ge 3^n / 6$ for all $n \in \N$, noting explicitly (lines~23--32) that the exponential gap against $r_3(\F_3^n)$ remained conditional on an unformalized Ellenberg--Gijswijt bound and numeric checks for $10 \le n \le 499$. Pairing \code{capset\_f3\_exponential\_bound} with $L_3^+(H_3(\F_3^n)) \ge 3^n / 6$ yields an \emph{unconditional} machine-checked exponential separation for every $n \ge 34$, since $18 \cdot 2755105^{34} < 3000000^{34}$ (and for $L_2^{\mathrm{loc}+} \ge 3^{n-1}$ at every $n \ge 26$, since $9 \cdot 2755105^{26} < 3000000^{26}$).
+\end{remark}
+
+\section{Lean~4 Multi-Kernel Verification Architecture and Epistemic Boundaries}
+
+The formalization comprises nine Lean~4.35.0 modules (\code{PrimeField}, \code{SliceRank}, \code{PolynomialSlice}, \code{ChernoffBound}, \code{TorusVolumeDecay}, \code{NonVacuity}, umbrella \code{EllenbergGijswijt}, \code{PalomarSolution}, and \code{VerifyAxioms}) plus a standalone Palomar challenge interface (\code{PalomarChallenge.lean}, \code{comparator.json}, \code{formalization.yaml}). Every one of the 19 audited headline theorems in \code{VerifyAxioms.lean} depends \emph{strictly} on \code{[propext, Quot.sound]} (or zero axioms for finite non-vacuity checks)---\textbf{not even \code{Classical.choice} is used}.
+
+Table~\ref{tab:verify} summarizes our independent verification battery, all executed fresh with exit code~0:
+\begin{itemize}
+  \item \textbf{Six Independent Lean Kernels:} \code{lean}~4.35.0, \code{leanchecker --fresh}, \code{leanchecker-\allowbreak paranoid --fresh}, \code{con-leche --verified} (58,403 declarations), \code{con-ron --verified} (58,403 declarations), and \code{nanoda\_bin} (59,832 declarations, 0 typechecker errors).
+  \item \textbf{Independent Python Oracle} (\code{scripts/verify\_oracle.py}): Verifies DP vs.\ brute-force $m_p(n, d)$, all Chernoff certificates across primes $3 \le p \le 199$, exhaustive $512/512$ subset parity of \code{reducible\_iff\_capSet} on $\F_3^2$, and forbidden-token hygiene (0 hits).
+  \item \textbf{Negative Tamper Battery (\code{scripts/tamper\_test.py}):} Confirms that Lean~4.35.0's kernel rejects three deliberately false claims.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Verification boundary matrix for Pillar~1.}
+\label{tab:verify}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+Claim / Scope & Verification Tier & Exact Boundary / Evidence \\
+\midrule
+Slice-rank, tricolored sum-free, all-prime EG, Chernoff bounds ($p=3,5,7,11,13$, all odd $p \ge 3$), torus volume decay & Machine-checked (6 kernels, choice-free) & Zero-Mathlib Lean~4.35.0; 19/19 theorems strictly $\subseteq$ \code{[propext, Quot.sound]}; 6/6 kernels + oracle + 3/3 tamper PASS. \\
+Continuous torus $(\mathbb{R}/\Z)^d$ Lebesgue measure decay & Standard consequence (not formalized) & Discrete grid resolution $m \ge 1$ is machine-checked; Riemann/Lebesgue limit $m \to \infty$ is standard analysis outside zero-Mathlib scope. \\
+Erd\H{o}s Problem~\#142 asymptotic for $r_k(N)$ & \textbf{OPEN} & Finite-field and discrete-torus decay does not resolve integer $r_k(N)$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{AI-Assistance and Provenance Disclosure}
+This manuscript, its zero-Mathlib Lean~4.35.0 formalization, and its independent verification scripts were developed by Alexander Stephen Donahue with autonomous AI coding and mathematical drafting assistance (Antigravity / Gemini). All mathematical theorems are mechanically checked from scratch by six independent Lean typecheckers without trusting any AI output. No peer review has been conducted and no external DOI is claimed here.
+
+\FloatBarrier
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

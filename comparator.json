@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "PalomarEllenbergGijswijt.target_tricolored_sumfree",
+    "PalomarEllenbergGijswijt.target_capset_f3_exp",
+    "PalomarEllenbergGijswijt.target_all_primes_uniform_decay",
+    "PalomarEllenbergGijswijt.target_torus_reducible_exp_decay"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": false
+}

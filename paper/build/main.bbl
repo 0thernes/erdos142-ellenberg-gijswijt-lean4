@@ -1,0 +1,70 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{Behrend1946}
+F.~A. Behrend, \emph{On sets of integers which contain no three terms in
+  arithmetical progression}, Proc. Nat. Acad. Sci. U.S.A. \textbf{32} (1946),
+  331--332.
+
+\bibitem{BCCGNU2017}
+Jonah Blasiak, Thomas Church, Henry Cohn, Joshua~A. Grochow, Eric Naslund,
+  William~F. Sawin, and Chris Umans, \emph{On cap sets and the group-theoretic
+  approach to matrix multiplication}, Discrete Anal. (2017), Paper No. 3, 27
+  pp.
+
+\bibitem{BloomSisask2023}
+Thomas~F. Bloom and Olof Sisask, \emph{An improvement to the {K}elley--{M}eka
+  bounds on three-term arithmetic progressions}, 2023.
+
+\bibitem{CLP2017}
+Ernie Croot, Vsevolod~F. Lev, and P{\'e}ter~P{\'a}l Pach,
+  \emph{Progression-free sets in $\mathbb{Z}_4^n$ are exponentially small},
+  Ann. of Math. (2) \textbf{185} (2017), no.~1, 331--337.
+
+\bibitem{DHL2019}
+Sander~R. Dahmen, Johannes H{\"o}lzl, and Robert~Y. Lewis, \emph{Formalizing
+  the solution to the cap set problem}, 10th International Conference on
+  Interactive Theorem Proving (ITP 2019), LIPIcs, vol. 141, 2019,
+  pp.~15:1--15:19.
+
+\bibitem{EG2017}
+Jordan~S. Ellenberg and Dion Gijswijt, \emph{On large subsets of
+  $\mathbb{F}_q^n$ with no three-term arithmetic progression}, Ann. of Math.
+  (2) \textbf{185} (2017), no.~1, 339--343.
+
+\bibitem{EHPS2024}
+Christian Elsholtz, Zach Hunter, Laura Proske, and Lisa Sauermann,
+  \emph{Improving {B}ehrend's construction: sets without arithmetic
+  progressions in integers and over finite fields}, 2024.
+
+\bibitem{Erdos1980}
+Paul Erd{\H{o}}s, \emph{A survey of problems in combinatorial number theory},
+  Combinatorial Mathematics, Optimal Designs and Their Applications, Ann.
+  Discrete Math., vol.~6, 1980, pp.~89--115.
+
+\bibitem{Erdos1981}
+\bysame, \emph{On the combinatorial problems which {I} would most like to see
+  solved}, Combinatorica \textbf{1} (1981), no.~1, 25--42.
+
+\bibitem{KelleyMeka2023}
+Zander Kelley and Raghu Meka, \emph{Strong bounds for 3-progressions}, 2023.
+
+\bibitem{LengSahSawhney2024}
+James Leng, Ashwin Sah, and Mehtaab Sawhney, \emph{Improved bounds for
+  {S}zemer{\'e}di's theorem}, 2024.
+
+\bibitem{Raghavan2026}
+Anirudh Raghavan, \emph{Improved bounds on sets without three-term arithmetic
+  progressions}, 2026.
+
+\bibitem{Tao2016}
+Terence Tao, \emph{A symmetric formulation of the
+  {C}root--{L}ev--{P}ach--{E}llenberg--{G}ijswijt capset bound}, 2016.
+
+\end{thebibliography}
