@@ -88,9 +88,9 @@ private theorem mCount_eq (p n d : Nat) : mCount p n d = EllenbergGijswijt.mCoun
 
 theorem target_tricolored_sumfree {p n M : Nat} (hp : IsPrime p)
     (a b c : Fin M → VecFp p n)
-    (hdiag : ∀ i : Fin M, vAdd (vAdd (a i) (b i)) (c i) = vZero (Nat.lt_of_lt_of_le (by decide) hp.1))
+    (hdiag : ∀ i : Fin M, vAdd (vAdd (a i) (b i)) (c i) = vZero (Nat.lt_of_lt_of_le Nat.zero_lt_two hp.1))
     (hoff : ∀ i j k : Fin M, ¬(i = j ∧ j = k) →
-      vAdd (vAdd (a i) (b j)) (c k) ≠ vZero (Nat.lt_of_lt_of_le (by decide) hp.1)) :
+      vAdd (vAdd (a i) (b j)) (c k) ≠ vZero (Nat.lt_of_lt_of_le Nat.zero_lt_two hp.1)) :
     M ≤ 3 * mCount p n ((p - 1) * n / 3) := by
   rw [mCount_eq]
   exact EllenbergGijswijt.tricolored_sumfree_bound hp a b c hdiag hoff
@@ -108,7 +108,7 @@ theorem target_all_primes_uniform_decay {p n : Nat} (hp : IsPrime p) (hp3 : 3 �
 
 theorem target_torus_reducible_exp_decay {m d : Nat} (hm : 0 < m)
     (E : List (TorusPt (3 * m) d)) (hnd : E.Nodup)
-    (hRed : MidpointReducible (by omega : 0 < 3 * m) E) :
+    (hRed : MidpointReducible (Nat.mul_pos (Nat.succ_pos 2) hm) E) :
     E.length ^ 3 * 3000000 ^ (3 * d) ≤ 27 * 2755105 ^ (3 * d) * (3 * m) ^ (3 * d) :=
   EllenbergGijswijt.torus_reducible_volume_exp_decay hm E hnd hRed
 
