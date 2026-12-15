@@ -7,10 +7,9 @@
     "PalomarEllenbergGijswijt.target_all_primes_uniform_decay",
     "PalomarEllenbergGijswijt.target_torus_reducible_exp_decay"
   ],
+  "definition_names": [],
   "permitted_axioms": [
     "propext",
-    "Classical.choice",
     "Quot.sound"
-  ],
-  "enable_nanoda": false
+  ]
 }

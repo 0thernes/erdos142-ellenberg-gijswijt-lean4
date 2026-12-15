@@ -1,24 +1,173 @@
-title: "Generalized Ellenberg-Gijswijt Cap-Set Theorem, Tao Slice-Rank Lemma, Blasiak Tri-Colored Sum-Free Bound (All Primes), and All-Dimension Discrete Torus Midpoint-Reducible Volume Decay in Zero-Mathlib Lean 4"
-authors:
-  - name: "Alexander Stephen Donahue"
-    orcid: "0009-0006-8168-9648"
-    affiliation: "Independent Researcher, Spokane, WA, USA"
-challenge_file: "PalomarChallenge.lean"
-solution_file: "PalomarSolution.lean"
-comparator_config: "comparator.json"
-lean_toolchain: "leanprover/lean4:v4.35.0"
-dependencies: "none (zero Mathlib, zero Batteries)"
-license:
-  code: "Apache-2.0"
-  documentation: "CC-BY-4.0"
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
+
+version: "v0.4"
+
+project:
+  name: "Zero-Mathlib Choice-Free All-Prime Ellenberg-Gijswijt Cap-Set Theorem, Tao Slice-Rank Lemma, and Discrete Torus Midpoint-Reducible Volume Decay"
+  description: >-
+    Self-contained, zero-Mathlib, choice-free Lean 4.35.0 formalization of Tao's slice-rank
+    lemma, the Blasiak et al. tricolored sum-free bound over every finite prime field F_p^n,
+    the generalized Ellenberg-Gijswijt cap-set upper bound for all odd primes p >= 3
+    (explicit 6-digit Chernoff certificates for p in {3, 5, 7, 11, 13} including
+    |A| <= 3 * 2.755105^n in F_3^n, and uniform exponential decay |A| <= 3 * (0.976 * p)^n
+    for every odd prime p >= 3 and every dimension n), and an all-dimension discrete torus
+    midpoint-reducible volume decay theorem |E| / (3m)^d <= 3 * (2755105 / 3000000)^d on
+    (Z / (3m)Z)^d. Every compared theorem in PalomarSolution.lean discharges its
+    zero-import statement in PalomarChallenge.lean using strictly [propext, Quot.sound]
+    (zero Classical.choice, zero sorry, zero admit, zero native_decide, zero custom axioms).
+    Does not claim a solution to the open asymptotic conjecture of Erdos Problem #142.
+  authors:
+    - "Alexander Stephen Donahue"
+  responsible_maintainers:
+    - "Alexander Stephen Donahue"
+  license: "Apache-2.0"
+  orcid: "0009-0006-8168-9648"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+  msc2020:
+    - "11B25"
+    - "05D10"
+    - "03B35"
+    - "68V15"
+
 sources:
-  - "J. S. Ellenberg and D. Gijswijt, On large subsets of F_q^n with no three-term arithmetic progression, Annals of Mathematics 185 (2017), 339-343."
-  - "T. Tao, A symmetric formulation of the Croot-Lev-Pach-Ellenberg-Gijswijt capset bound, blog post (2016)."
-  - "J. Blasiak, T. Church, H. Cohn, J. A. Grochow, E. Naslund, W. F. Sawin, and C. Umans, On cap sets and the group-theoretic approach to matrix multiplication, Discrete Analysis (2017)."
-  - "C. Elsholtz and A. Roth, arXiv:2611.40206v1 (2026) — Torus midpoint-reducible volume context."
+  - title: "On large subsets of F_q^n with no three-term arithmetic progression"
+    authors:
+      - "Jordan S. Ellenberg"
+      - "Dion Gijswijt"
+    id: "https://arxiv.org/abs/1605.09223"
+    type: "article"
+    location: "Theorem 4 (Cap-set exponential bound in F_p^n, Annals of Mathematics 185 (2017), 339-343)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      Formalizes the all-prime Ellenberg-Gijswijt upper bound without Mathlib or
+      Classical.choice, including explicit rational Chernoff bounds for p = 3, 5, 7, 11, 13
+      (|A| <= 3 * 2.755105^n for F_3^n) and a uniform bound |A| <= 3 * (0.976 * p)^n for
+      every odd prime p >= 3.
+  - title: "A symmetric formulation of the Croot-Lev-Pach-Ellenberg-Gijswijt capset bound"
+    authors:
+      - "Terence Tao"
+    id: "https://terrytao.wordpress.com/2016/05/18/a-symmetric-formulation-of-the-croot-lev-pach-ellenberg-gijswijt-capset-bound/"
+    type: "web post"
+    location: "Lemma 1 (Slice-rank bound for diagonal tensors)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      Formalizes the symmetric slice-rank upper bound and diagonal-tensor slice-rank lower
+      bound constructively over arbitrary prime fields F_p via Gaussian elimination.
+  - title: "On cap sets and the group-theoretic approach to matrix multiplication"
+    authors:
+      - "Jonah Blasiak"
+      - "Thomas Church"
+      - "Henry Cohn"
+      - "Joshua A. Grochow"
+      - "Eric Naslund"
+      - "William F. Sawin"
+      - "Chris Umans"
+    id: "https://arxiv.org/abs/1605.06702"
+    type: "article"
+    location: "Tricolored sum-free bound in F_p^n (Discrete Analysis 2017:3)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      Formalizes the tricolored sum-free bound M <= 3 * mCount p n ((p - 1) * n / 3) for
+      all primes p >= 2 and all dimensions n >= 0.
+  - title: "A tower of reducible sets and new lower bounds for three-term progression-free sets in F_p^n and in the integers"
+    authors:
+      - "Christian Elsholtz"
+      - "Arnd Roth"
+    id: "https://arxiv.org/abs/2611.40206"
+    type: "article"
+    location: "Midpoint-reducible sets on discrete tori (background context for the all-dimension volume decay bound)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Provides the midpoint-reducible torus density setting; target_torus_reducible_exp_decay
+      proves the all-dimension upper decay |E| / (3m)^d <= 3 * (2755105 / 3000000)^d on
+      (Z / (3m)Z)^d via mod-3 projection and the F_3^d cap-set bound.
+
+status:
+  scope: >-
+    Complete zero-Mathlib Lean 4.35.0 formalization of four headline theorems in
+    PalomarChallenge.lean (94 lines, zero imports, four deliberate sorry placeholders),
+    discharged in PalomarSolution.lean with zero sorry, zero admit, zero native_decide,
+    zero custom axioms, and strictly constructive axioms [propext, Quot.sound] (zero
+    Classical.choice). Companion modules in EllenbergGijswijt/ also verify 6-digit Chernoff
+    bounds for p in {3, 5, 7, 11, 13} and the Lasserre-3 linear barrier closure (19 total
+    audited theorems in VerifyAxioms.lean). Does not solve Erdos Problem #142.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  main_results:
+    - declaration: "PalomarEllenbergGijswijt.target_tricolored_sumfree"
+      file: "PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PalomarEllenbergGijswijt.target_capset_f3_exp"
+      file: "PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PalomarEllenbergGijswijt.target_all_primes_uniform_decay"
+      file: "PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "PalomarEllenbergGijswijt.target_torus_reducible_exp_decay"
+      file: "PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    (1) Formalizes prime fields F_p^n (all primes p >= 2 for tricolored sum-free; all odd
+    primes p >= 3 for cap-set exponential decay) using self-contained modular arithmetic on
+    Fin p without Mathlib; prime-power fields F_{p^r}^n for r >= 2 are outside this release.
+    (2) Exponential inequalities are stated in exact cleared-denominator natural-number form
+    (e.g., |A|^3 * 1000000^(3n) <= 27 * 2755105^(3n)) rather than real-valued Real.rpow.
+    (3) The torus theorem applies to finite discrete tori (Z/(3m)Z)^d for all m >= 1, d >= 0;
+    continuous [0,1)^d Lebesgue measure transfer is outside this discrete formalization.
+
 automation:
-  models: ["Antigravity (Gemini 4 Neon)"]
-  human_role: "Research direction, problem selection, verification standards, audit oversight, and publication responsibility"
-  verification: "Lean 4.35.0 pure kernel + leanchecker --fresh + lake check --paranoid + independent Python oracle"
-review_status: "Preprint; not peer-reviewed"
-limitations: "Formalizes the Ellenberg-Gijswijt / Tao slice-rank / Blasiak tri-colored upper bounds for all prime fields F_p^n and the all-dimension discrete torus midpoint-reducible volume bound on (Z/(3m)Z)^d; does not solve Erdos Problem #142 (asymptotic formula for r_k(N) in integers)."
+  methods:
+    - method: "manual"
+      prompting_notes: >-
+        Alexander Stephen Donahue directed theorem selection, choice-free zero-Mathlib
+        architecture, statement fidelity auditing, and multi-kernel verification standards.
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Antigravity"
+      tool_setup: >-
+        Zero-Mathlib Lean 4.35.0 (autoImplicit = false), leanchecker, leanchecker-paranoid,
+        con-leche, con-ron, nanoda_bin, Python differential oracle, and negative tamper suite.
+      prompting_notes: >-
+        Assisted with Lean 4.35.0 proof engineering, choice-free Gaussian elimination and
+        Chernoff certificate verification under human oversight.
+  notes: >-
+    Human-directed, AI-assisted zero-Mathlib formalization verified across six independent
+    Lean kernels and an independent Python oracle and negative tamper suite.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Alexander Stephen Donahue"
+  notes: >-
+    Not externally peer-reviewed. All 4 compared Solution theorems in PalomarSolution.lean
+    and all 19 theorems in VerifyAxioms.lean audit strictly within [propext, Quot.sound]
+    (zero Classical.choice), pass independent replay on leanchecker, leanchecker-paranoid,
+    con-leche, con-ron, and nanoda_bin, and pass Palomar's reusable submission preflight.
+
+acknowledgements: >-
+  Inspired by Ellenberg-Gijswijt (2017), Tao (2016), Blasiak et al. (2017), and
+  Elsholtz-Roth (2026). Archived on Zenodo (DOI 10.5281/zenodo.25246029) and Software
+  Heritage (swh:1:snp:843756305bf5544cf1c8dbd4c73f4b6ad67b8a5b).
