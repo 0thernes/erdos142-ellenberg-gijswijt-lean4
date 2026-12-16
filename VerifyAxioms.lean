@@ -1,16 +1,26 @@
 module
 
 public import EllenbergGijswijt
+public import PalomarSolution
 
 /-!
 SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 Alexander Stephen Donahue
 
-`VerifyAxioms.lean` — Exhaustive `#print axioms` audit of every headline theorem
-in `EllenbergGijswijt`. Target: ZERO `sorryAx`, ZERO `native_decide`/`_native`,
-ZERO custom axioms, and **ZERO `Classical.choice`** (strictly `⊆ [propext, Quot.sound]`!).
+`VerifyAxioms.lean` — Exhaustive `#print axioms` audit of all 4 compared
+`PalomarEllenbergGijswijt.*` declarations and all 19 companion `EllenbergGijswijt.*`
+declarations. Target: ZERO `sorryAx`, ZERO `native_decide`/`ofReduceBool`, ZERO custom
+axioms (every declaration strictly within Lean's standard axioms
+`[propext, Classical.choice, Quot.sound]`).
 -/
 
+-- Four compared PalomarSolution declarations
+#print axioms PalomarEllenbergGijswijt.target_tricolored_sumfree
+#print axioms PalomarEllenbergGijswijt.target_capset_f3_exp
+#print axioms PalomarEllenbergGijswijt.target_all_primes_uniform_decay
+#print axioms PalomarEllenbergGijswijt.target_torus_reducible_exp_decay
+
+-- Nineteen companion EllenbergGijswijt declarations
 #print axioms EllenbergGijswijt.fPow_pred_eq_one
 #print axioms EllenbergGijswijt.tao_slice_rank_lemma
 #print axioms EllenbergGijswijt.tricolored_sumfree_bound

@@ -7,9 +7,9 @@ project:
   name: "Zero-Mathlib All-Prime Ellenberg-Gijswijt Cap-Set Theorem, Tao Slice-Rank Lemma, and Discrete Torus Midpoint-Reducible Volume Decay"
   description: >-
     Self-contained, zero-Mathlib Lean 4.35.0 formalization of Tao's slice-rank
-    lemma, the Blasiak et al. tricolored sum-free bound over every finite prime field F_p^n,
-    the generalized Ellenberg-Gijswijt cap-set upper bound for all odd primes p >= 3
-    (explicit 6-digit Chernoff certificates for p in {3, 5, 7, 11, 13} including
+    lemma, the Blasiak et al. tricolored sum-free bound over every finite prime field F_p^n
+    (all primes p >= 2), the generalized Ellenberg-Gijswijt cap-set upper bound for all odd
+    primes p >= 3 (explicit 6-digit Chernoff certificates for p in {3, 5, 7, 11, 13} including
     |A| <= 3 * 2.755105^n in F_3^n, and uniform exponential decay |A| <= 3 * (0.976 * p)^n
     for every odd prime p >= 3 and every dimension n), and an all-dimension discrete torus
     midpoint-reducible volume decay theorem |E| / (3m)^d <= 3 * (2755105 / 3000000)^d on
@@ -19,11 +19,14 @@ project:
     zero custom axioms). Does not claim a solution to the open asymptotic conjecture of
     Erdos Problem #142.
   authors:
-    - "Alexander Stephen Donahue"
+    - name: "Alexander Stephen Donahue"
+      github: "0thernes"
+      orcid: "0009-0006-8168-9648"
   responsible_maintainers:
-    - "Alexander Stephen Donahue"
+    - name: "Alexander Stephen Donahue"
+      github: "0thernes"
+      orcid: "0009-0006-8168-9648"
   license: "Apache-2.0"
-  orcid: "0009-0006-8168-9648"
 
 classification:
   arxiv:
@@ -46,8 +49,8 @@ sources:
     relationship: "formalizes"
     author_endorsement: "not-contacted"
     note: >-
-      Formalizes the all-prime Ellenberg-Gijswijt upper bound without Mathlib,
-      including explicit rational Chernoff bounds for p = 3, 5, 7, 11, 13
+      Formalizes the Ellenberg-Gijswijt cap-set upper bound without Mathlib for odd primes
+      p >= 3, including explicit rational Chernoff bounds for p = 3, 5, 7, 11, 13
       (|A| <= 3 * 2.755105^n for F_3^n) and a uniform bound |A| <= 3 * (0.976 * p)^n for
       every odd prime p >= 3.
   - title: "A symmetric formulation of the Croot-Lev-Pach-Ellenberg-Gijswijt capset bound"
@@ -60,7 +63,7 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       Formalizes the symmetric slice-rank upper bound and diagonal-tensor slice-rank lower
-      bound constructively over arbitrary prime fields F_p via Gaussian elimination.
+      bound over arbitrary prime fields F_p (p >= 2) via Gaussian elimination.
   - title: "On cap sets and the group-theoretic approach to matrix multiplication"
     authors:
       - "Jonah Blasiak"
@@ -77,7 +80,7 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       Formalizes the tricolored sum-free bound M <= 3 * mCount p n ((p - 1) * n / 3) for
-      all primes p >= 2 and all dimensions n >= 0.
+      all primes p >= 2 (including p = 2) and all dimensions n >= 0.
   - title: "A tower of reducible sets and new lower bounds for three-term progression-free sets in F_p^n and in the integers"
     authors:
       - "Christian Elsholtz"
@@ -97,11 +100,12 @@ status:
     Complete zero-Mathlib Lean 4.35.0 formalization of four headline theorems in
     PalomarChallenge.lean (94 lines, zero imports, four deliberate sorry placeholders),
     discharged in PalomarSolution.lean with zero sorry, zero admit, zero native_decide,
-    zero custom axioms, and strictly standard Lean axioms
-    [propext, Classical.choice, Quot.sound]. Companion modules in EllenbergGijswijt/ also
+    zero custom axioms. Live `#print axioms` (VerifyAxioms.lean, 23 audited declarations)
+    confirms that all four compared PalomarSolution declarations depend on exact axioms
+    [propext, Classical.choice, Quot.sound], matching the Comparator allowlist
+    permitted_axioms in comparator.json. Companion modules in EllenbergGijswijt/ also
     verify 6-digit Chernoff bounds for p in {3, 5, 7, 11, 13} and the Lasserre-3 linear
-    barrier closure (19 total audited theorems in VerifyAxioms.lean). Does not solve
-    Erdos Problem #142.
+    barrier closure. Does not solve Erdos Problem #142.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -145,7 +149,7 @@ automation:
     - method: "manual"
       prompting_notes: >-
         Alexander Stephen Donahue directed theorem selection, zero-Mathlib
-        architecture, statement fidelity auditing, and multi-kernel verification standards.
+        architecture, statement fidelity auditing, and multi-checker verification standards.
     - method: "agent"
       models:
         - "Gemini"
@@ -157,8 +161,11 @@ automation:
         Assisted with Lean 4.35.0 proof engineering, Gaussian elimination and
         Chernoff certificate verification under human oversight.
   notes: >-
-    Human-directed, AI-assisted zero-Mathlib formalization verified across six independent
-    Lean kernels and an independent Python oracle and negative tamper suite.
+    Human-directed, AI-assisted zero-Mathlib formalization verified locally across Lean 4.35.0
+    (and Lean-kernel modes leanchecker --fresh and leanchecker-paranoid --fresh) plus three
+    independent external typecheckers (con-leche, con-ron, nanoda_bin), an independent Python
+    oracle, and a negative tamper suite; verified separately in Palomar's sandboxed workflow
+    by Lean's kernel, con-ron, and nanoda_bin.
 
 review:
   status: "self-assessed"
@@ -166,12 +173,14 @@ review:
     - "Alexander Stephen Donahue"
   notes: >-
     Not externally peer-reviewed. All 4 compared Solution theorems in PalomarSolution.lean
-    and all 19 theorems in VerifyAxioms.lean audit strictly within
-    [propext, Classical.choice, Quot.sound], pass independent replay on leanchecker,
-    leanchecker-paranoid, con-leche, con-ron, and nanoda_bin, and pass Palomar's reusable
-    submission preflight.
+    and all 19 companion declarations in VerifyAxioms.lean audit strictly within
+    [propext, Classical.choice, Quot.sound]. Local verification covers Lean 4.35.0 (plus
+    leanchecker --fresh and leanchecker-paranoid --fresh sharing Lean's kernel) and three
+    independent external typecheckers (con-leche, con-ron, nanoda_bin); Palomar's reusable
+    submission preflight separately verifies Lean's kernel, con-ron, and nanoda_bin.
 
 acknowledgements: >-
   Inspired by Ellenberg-Gijswijt (2017), Tao (2016), Blasiak et al. (2017), and
-  Elsholtz-Roth (2026). Archived on Zenodo (DOI 10.5281/zenodo.25246029) and Software
-  Heritage (swh:1:snp:843756305bf5544cf1c8dbd4c73f4b6ad67b8a5b).
+  Elsholtz-Roth (2026). Software and unrefereed preprint bundle archived on Zenodo
+  (Concept DOI 10.5281/zenodo.25246028; v1.0.1 Version DOI 10.5281/zenodo.25246029) and
+  Software Heritage (swh:1:snp:843756305bf5544cf1c8dbd4c73f4b6ad67b8a5b).

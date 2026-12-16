@@ -1,7 +1,7 @@
 {
-  "title": "Zero-Mathlib Choice-Free All-Prime Ellenberg-Gijswijt & Discrete Torus Volume Decay in Lean 4.35.0",
+  "title": "Zero-Mathlib All-Prime Ellenberg-Gijswijt & Discrete Torus Volume Decay in Lean 4.35.0",
   "upload_type": "software",
-  "description": "Machine-checked research artifact for Erdos Problem #142 sub-frontier: Zero-Mathlib Choice-Free All-Prime Ellenberg-Gijswijt & Discrete Torus Volume Decay in Lean 4.35.0. Erdos Problem #142 itself remains open. See README.md, CLAIMS.md, LIMITATIONS.md, and CHECKSUMS.sha256 for complete verification boundaries.",
+  "description": "Machine-checked research artifact for Erdos Problem #142 sub-frontier: Zero-Mathlib All-Prime Ellenberg-Gijswijt & Discrete Torus Volume Decay in Lean 4.35.0. Erdos Problem #142 itself remains open. See README.md, CLAIMS.md, LIMITATIONS.md, and CHECKSUMS.sha256 for complete verification boundaries.",
   "creators": [
     {
       "name": "Donahue, Alexander Stephen",
@@ -11,13 +11,13 @@
   ],
   "license": "Apache-2.0",
   "access_right": "open",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "keywords": [
     "Erdos Problem 142",
     "Ellenberg-Gijswijt",
     "slice rank",
     "Lean 4",
-    "choice-free",
+    "zero-Mathlib",
     "discrete torus"
   ],
   "related_identifiers": [
